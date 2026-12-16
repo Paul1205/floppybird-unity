@@ -66,6 +66,39 @@ Use *File → Build Profiles* (*Build Settings* in older editors). `level1` is t
 only scene in the build list. Put build output under `em-build/` or `Build/`.
 Both are ignored by git.
 
+## Continuous integration
+
+`.github/workflows/build.yml` builds the game for Linux, Windows and WebGL on
+every push to `main`, on every pull request, and on demand from the **Actions**
+tab. It uses [GameCI's Unity Builder](https://github.com/game-ci/unity-builder).
+Each build is uploaded as an artifact named `floppybird-<platform>` and kept for
+14 days.
+
+Unity has to be activated in CI, so the workflow needs three repository secrets
+(*Settings → Secrets and variables → Actions → New repository secret*):
+
+| Secret | Value |
+|---|---|
+| `UNITY_EMAIL` | The email address of your Unity account |
+| `UNITY_PASSWORD` | Your Unity account password |
+| `UNITY_LICENSE` | The full contents of your `Unity_lic.ulf` licence file |
+
+To get `Unity_lic.ulf`, sign in to Unity Hub on your own computer with an active
+licence (Personal is fine). Then copy the file from:
+
+- Windows: `C:\ProgramData\Unity\Unity_lic.ulf`
+- macOS: `/Library/Application Support/Unity/Unity_lic.ulf`
+- Linux: `~/.local/share/unity3d/Unity/Unity_lic.ulf`
+
+Until these secrets are set, every run fails at its first step with a message
+naming the missing ones.
+
+The Unity version is pinned by `UNITY_VERSION` at the top of the workflow
+(currently `6000.3.30f1`, Unity 6.3 LTS). GameCI has no images for the project's
+original 5.6, so each run upgrades the project in batch mode before it builds.
+After you upgrade the project locally and commit it, set `UNITY_VERSION` to the
+version in `ProjectSettings/ProjectVersion.txt`.
+
 ## Credits
 
 - **Sail Character Pack** by Zak Reynolds ([zakjr.com](http://www.zakjr.com)).
