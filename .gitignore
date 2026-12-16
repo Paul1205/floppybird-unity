@@ -40,3 +40,6 @@ sysinfo.txt
 /[Rr]ecordings/
 .vsconfig
 .idea/
+
+# Local build output
+/em-build/
