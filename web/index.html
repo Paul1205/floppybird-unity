@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>floppybird</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    canvas { display: block; }
+    /* Matches the original Unity UI Text: Arial 14, colour (0.196, 0.196, 0.196),
+       a 160x30 box anchored top-left at (80.5, -100) with a centred pivot,
+       text aligned upper-left. */
+    #score {
+      position: absolute;
+      left: 0.5px;
+      top: 85px;
+      width: 160px;
+      height: 30px;
+      font: 14px Arial, Helvetica, sans-serif;
+      color: #323232;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 14px Arial, Helvetica, sans-serif;
+      color: #ccc;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="score">Score : 0</div>
+  <div id="loading">Loading…</div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
