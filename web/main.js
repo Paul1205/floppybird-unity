@@ -32,16 +32,31 @@ const ORIGINAL = { thrust: 20000, acceleration: 10000, topSpeed: 15000 };
 const PLAYABLE = { thrust: 20000, acceleration: 450, topSpeed: 8 };
 const BIRD = params.has('original') ? ORIGINAL : PLAYABLE;
 
-// RandomCube.cs inspector values from level1.unity.
-const SPAWN = {
+// RandomCube.cs inspector values from level1.unity: gaps every 5-10 m at any
+// height from 3 to 19 m. Two neighbouring gaps can be 16 m apart vertically
+// but only 5 m apart horizontally, which is close to impossible to fly. The
+// default layout is easier: gaps are farther apart, the first one starts
+// farther away, and each gap is at most maxStep metres above or below the
+// previous one (the first one is measured from the bird's start height).
+const ORIGINAL_SPAWN = {
   minDistance: 5,
   maxDistance: 10,
   minHeight: 3,
   maxHeight: 20,
+  maxStep: Infinity,
   levelWidth: 10, // obstacles placed at the start, as in Unity
   initialZ: 0,
-  endless: !params.has('original'), // Unity stops after levelWidth obstacles
+  endless: false, // Unity stops after levelWidth obstacles
 };
+const EASY_SPAWN = {
+  ...ORIGINAL_SPAWN,
+  minDistance: 9,
+  maxDistance: 15,
+  maxStep: 4,
+  initialZ: 10,
+  endless: true,
+};
+const SPAWN = params.has('original') ? ORIGINAL_SPAWN : EASY_SPAWN;
 
 // ---------------------------------------------------------------------------
 // Constants from the Unity project
@@ -275,9 +290,16 @@ function makeSparkles() {
   return points;
 }
 
+// Random.Range(int, int): max is exclusive.
+const randomInt = (min, maxExclusive) => min + Math.floor(Math.random() * (maxExclusive - min));
+
+let lastHeight = Math.round(BIRD_START.y);
+
 function spawnObstacle(z) {
-  // Random.Range(int, int): max is exclusive.
-  const h = SPAWN.minHeight + Math.floor(Math.random() * (SPAWN.maxHeight - SPAWN.minHeight));
+  const lo = Math.max(SPAWN.minHeight, lastHeight - SPAWN.maxStep);
+  const hi = Math.min(SPAWN.maxHeight, lastHeight + SPAWN.maxStep + 1);
+  const h = randomInt(lo, hi);
+  lastHeight = h;
   const group = new THREE.Group();
   group.position.copy(toThree(0, h, z));
 
@@ -310,9 +332,10 @@ function clearObstacles() {
 
 function placeLevel() {
   clearObstacles();
+  lastHeight = Math.round(BIRD_START.y);
   let z = SPAWN.initialZ;
   for (let i = 0; i < SPAWN.levelWidth; i++) {
-    z += SPAWN.minDistance + Math.floor(Math.random() * (SPAWN.maxDistance - SPAWN.minDistance));
+    z += randomInt(SPAWN.minDistance, SPAWN.maxDistance);
     spawnObstacle(z);
   }
   nextObstacleZ = z;
@@ -414,7 +437,7 @@ function physicsStep() {
 
   if (SPAWN.endless) {
     while (nextObstacleZ < bird.pos.z + 120) {
-      nextObstacleZ += SPAWN.minDistance + Math.floor(Math.random() * (SPAWN.maxDistance - SPAWN.minDistance));
+      nextObstacleZ += randomInt(SPAWN.minDistance, SPAWN.maxDistance);
       spawnObstacle(nextObstacleZ);
     }
     while (obstacles.length && obstacles[0].z < bird.pos.z - 40) {
