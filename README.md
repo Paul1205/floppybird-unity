@@ -108,7 +108,12 @@ project files, not estimated:
   is never reached, so the bird crosses the level in about a second. The
   browser version defaults to acceleration 450 (about 6 m/s²) and top speed 8.
   Add `?original` to the URL to play with the exact Unity values, including
-  the level that ends after 10 obstacles.
+  the original obstacle layout and the level that ends after 10 obstacles.
+- **Easier layout.** In Unity, gaps are 5–10 m apart at any height from 3 to
+  19 m, so a gap 16 m above the previous one can come 5 m later, which is
+  close to impossible. By default gaps are 9–15 m apart, the first one is
+  farther from the start, and each gap is at most 4 m higher or lower than the
+  one before.
 - **Endless level.** By default obstacles keep coming and the ground moves with
   the bird. In Unity the level stops after 10 obstacles.
 - **Flap strength** is fixed at the value Unity gives at 60 fps (+4.44 m/s).
